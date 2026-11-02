@@ -84,7 +84,7 @@ on:
         required: false
         type: string
       multiprocessing_example_string:
-        description: "pytest-xdist parallelism for examples (e.g. '-n auto', '-n 3'). Requires pytest-xdist and nbval in the project's dependencies."
+        description: "pytest-xdist parallelism for examples (e.g. '-n auto', '-n 3'). Requires pytest-xdist and nbval>=0.10 in the project's dependencies."
         default: ""
         required: false
         type: string
@@ -271,19 +271,19 @@ jobs:
       - name: Run all examples (conda-based)
         if: ${{ inputs.ipynb_example_folder != '' && (inputs.installer == 'pip' || inputs.installer == 'uv_miniforge') }}
         run: |
-          mamba run --name test_env python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --durations=20 ${{ inputs.ipynb_example_folder }}/
+          mamba run --name test_env python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --nbval-kernel-startup-timeout=300 --durations=20 ${{ inputs.ipynb_example_folder }}/
 
       - name: Run all examples (uv)
         if: ${{ inputs.ipynb_example_folder != '' && inputs.installer == 'uv' }}
         run: |
-          python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --durations=20 ${{ inputs.ipynb_example_folder }}/
+          python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --nbval-kernel-startup-timeout=300 --durations=20 ${{ inputs.ipynb_example_folder }}/
 
       - name: Run selected examples (conda-based)
         if: ${{ inputs.examples_to_execute != '' && (inputs.installer == 'pip' || inputs.installer == 'uv_miniforge') }}
         run: |
-          mamba run --name test_env python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --durations=20 ${{ inputs.examples_to_execute }}
+          mamba run --name test_env python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --nbval-kernel-startup-timeout=300 --durations=20 ${{ inputs.examples_to_execute }}
 
       - name: Run selected examples (uv)
         if: ${{ inputs.examples_to_execute != '' && inputs.installer == 'uv' }}
         run: |
-          python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --durations=20 ${{ inputs.examples_to_execute }}
+          python -m pytest ${{ inputs.multiprocessing_example_string }} -vv --dist loadscope --nbval-lax --nbval-current-env --nbval-cell-timeout=900000 --nbval-kernel-startup-timeout=300 --durations=20 ${{ inputs.examples_to_execute }}
