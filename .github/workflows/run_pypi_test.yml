@@ -268,6 +268,17 @@ jobs:
           ${{ inputs.docs_build_command }}
 
       # --- Common: Run examples ---
+      - name: Keep IPython history of notebook kernels in memory
+        if: ${{ inputs.ipynb_example_folder != '' || inputs.examples_to_execute != '' }}
+        run: |
+          # Kernels that start at the same time otherwise race on history.sqlite and can die (computationalmodelling/nbval#232)
+          $ipythonDir = Join-Path $Env:RUNNER_TEMP "ipython"
+          $profileDir = Join-Path $ipythonDir "profile_default"
+          New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+          [IO.File]::WriteAllText((Join-Path $profileDir "ipython_kernel_config.py"), "c.HistoryManager.hist_file = ':memory:'`n")
+          "IPYTHONDIR=$ipythonDir" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
+          echo "IPython kernels keep their history in memory (IPYTHONDIR=$ipythonDir)"
+
       - name: Run all examples (conda-based)
         if: ${{ inputs.ipynb_example_folder != '' && (inputs.installer == 'pip' || inputs.installer == 'uv_miniforge') }}
         run: |
